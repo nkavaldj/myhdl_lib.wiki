@@ -1,7 +1,7 @@
 <a name="muxpy"/>
 ### `mux.py` Multiplexing
 
-* [`mux` Generic multiplexer](Mux/#mux)
+* [`mux` Generic multiplexer](#mux)
 * [`demux` Generic demultiplexer](#demux)
 * [`ls_mux` Generic list/struct multiplexer](#ls_mux)
 * [`ls_demux` Generic list/struct demultiplexer](#ls_demux)
