@@ -2,7 +2,7 @@ This wiki contains ...
 
 ##myhdl_lib/
 * [`mux.py` Multiplexing](Mux#muxpy)
-    * [`mux` Generic multiplexer](Mux/#demux-generic-demultiplexer)
+    * [`mux` Generic multiplexer](#mux)
     * [`demux` Generic demultiplexer](Mux/#demux-generic-demultiplexer)
     * [`ls_mux` Generic list/struct multiplexer](Mux/#ls_mux-generic-liststruct-multiplexer)
     * [`ls_demux` Generic list/struct demultiplexer](Mux/#ls_demux-generic-liststruct-demultiplexer)
