@@ -20,7 +20,7 @@ This wiki contains ...
     * [`hs_arbmux` Handshake arbiter multiplexor](Handshake/#hs_arbmux) (TODO)
     * [`hs_arbdemux` Handshake arbiter demultiplexor](Handshake/#hs_arbdemux) (TODO)
 * [`mem.py` Memories](Mem/#mempy) (TODO)
-    * [`rom` ROM](#rom)
+    * [`rom` ROM](Mem/#rom)
     * [`ram_sp_rf` RAM, Single-Port, Read-First](Mem/#ram_sp_rf) (TODO)
     * [`ram_sp_wf` RAM, Single-Port, Write-First](Mem/#ram_sp_wf) (TODO)
     * [`ram_sp_ar` RAM, Single-Port, Asynchronous Read](Mem/#ram_sp_ar) (TODO)
