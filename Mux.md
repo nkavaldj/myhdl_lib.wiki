@@ -1,16 +1,17 @@
+<a name="muxpy"/>
 ### `mux.py` Multiplexing
 
-* [`mux` Generic multiplexer](Mux/#demux-generic-demultiplexer)
-* [`demux` Generic demultiplexer](Mux/#demux-generic-demultiplexer)
-* [`ls_mux` Generic list/struct multiplexer](Mux/#ls_mux-generic-liststruct-multiplexer)
-* [`ls_demux` Generic list/struct demultiplexer](Mux/#ls_demux-generic-liststruct-demultiplexer)
-* [`bitslice_select` Generic bit-slice selector](Mux/#bitslice_select-generic-bit-slice-selector)
-* [`byteslice_select` Generic byte-slice selector](Mux/#byteslice_select-generic-byte-slice-selector)
-
+* [`mux` Generic multiplexer](#mux)
+* [`demux` Generic demultiplexer](#demux)
+* [`ls_mux` Generic list/struct multiplexer](#ls_mux)
+* [`ls_demux` Generic list/struct demultiplexer](#ls_demux)
+* [`bitslice_select` Generic bit-slice selector](#bitslice_select)
+* [`byteslice_select` Generic byte-slice selector](#byteslice_select)
 
 
 
 ---
+<a name="mux"/>
 #### `mux` Generic multiplexer
 
 Example:
@@ -25,6 +26,7 @@ select = Signal(intbv(0, min=0, max=N))
 inst = mux(select, din, dout)
 ```
 ---
+<a name="demux"/>
 #### `demux` Generic demultiplexer
 
 Example:
@@ -39,6 +41,7 @@ select = Signal(intbv(0, min=0, max=N))
 inst = demux(select, din, dout)
 ```
 ---
+<a name="ls_mux"/>
 #### `ls_mux` Generic list/struct multiplexer
 If data structure is represented by a list of signals, then `ls_mux` multiplexes data structures.
 
@@ -54,6 +57,7 @@ select = Signal(intbv(0, min=0, max=N))
 inst = ls_mux(select, din, dout)
 ```
 ---
+<a name="ls_demux"/>
 #### `ls_demux` Generic list/struct demultiplexer
 If data structure is represented by a list of signals, then `ls_demux` demultiplexes data structures.
 
@@ -69,6 +73,7 @@ select = Signal(intbv(0, min=0, max=N))
 inst = ls_mux(select, din, dout)
 ```
 ---
+<a name="bitslice_select"/>
 #### `bitslice_select` Generic bit-slice selector
 
 Example:
@@ -84,6 +89,7 @@ bit_offset = Signal(intbv(0, min=0, max=MAX_OFFSET+1)
 inst =  byteslice_select(bit_offset, din, slice)
 ```
 ---
+<a name="byteslice_select"/>
 #### `byteslice_select` Generic byte-slice selector
 
 Example:
