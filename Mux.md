@@ -1,4 +1,15 @@
-###`mux.py`
+### `mux.py` Muliplexing
+
+* [`mux` Generic multiplexer](https://github.com/nkavaldj/myhdl_lib/wiki/Mux/_edit#demux-generic-demultiplexer)
+* [`demux` Generic demultiplexer](https://github.com/nkavaldj/myhdl_lib/wiki/Mux/_edit#demux-generic-demultiplexer)
+* [`ls_mux` Generic list/struct multiplexer]()
+* [`ls_demux` Generic list/struct demultiplexer]()
+* [`bitslice_select` Generic bit-slice selector]()
+* [`byteslice_select` Generic byte-slice selector]()
+
+
+
+
 ---
 #### `mux` Generic multiplexer
 
