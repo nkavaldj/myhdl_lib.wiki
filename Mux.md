@@ -1,13 +1,12 @@
 <a name="muxpy"/>
 ### `mux.py` Multiplexing
 
-* [`mux` Generic multiplexer](#mux)
+* [`mux` Generic multiplexer](Mux/#mux)
 * [`demux` Generic demultiplexer](#demux)
 * [`ls_mux` Generic list/struct multiplexer](#ls_mux)
 * [`ls_demux` Generic list/struct demultiplexer](#ls_demux)
 * [`bitslice_select` Generic bit-slice selector](#bitslice_select)
 * [`byteslice_select` Generic byte-slice selector](#byteslice_select)
-
 
 
 ---
