@@ -14,4 +14,5 @@ This wiki contains ...
 * [`fifo.py` FIFO]() (TODO)
 * [`sfifo.py` Speculative FIFO]() (TODO)
 * [`pipeline_control.py` Pipeline controller]() (TODO)
+* [`stream.py` Streaming utilities]() (TODO)
 * [`utils.py` Utilities]() (TODO)
