@@ -34,6 +34,6 @@ This wiki contains ...
 * [`sfifo.py` Speculative FIFO]() (TODO)
 * [`pipeline_control.py` Pipeline controller]() (TODO)
 * [`stream.py` Streaming utilities](Stream/#streampy)
-    * [`bytecount` Counts bytes in a stream of packetised data ](#Stream/bytecount) (TODO)
-    * [`checksum` Calculates checksum on a stream of packetised data](#Stream/checksum) (TODO)
+    * [`bytecount` Counts bytes in a stream of packetised data ](Stream/#bytecount) (TODO)
+    * [`checksum` Calculates checksum on a stream of packetised data](Stream/#checksum) (TODO)
 * [`utils.py` Utilities]() (TODO)
