@@ -36,4 +36,6 @@ This wiki contains ...
 * [`stream.py` Streaming utilities](Stream/#streampy)
     * [`bytecount` Counts bytes in a stream of packetised data ](Stream/#bytecount) (TODO)
     * [`checksum` Calculates checksum on a stream of packetised data](Stream/#checksum) (TODO)
-* [`utils.py` Utilities]() (TODO)
+* [`utils.py` Utilities](Utils/#utilspy)
+    * [`assign` Signal assignment](Utils/#assign) (TODO)
+    * [`byteorder` Reverses byte order](Utils/#byteorder) (TODO)
