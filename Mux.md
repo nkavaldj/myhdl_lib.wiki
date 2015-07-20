@@ -1,21 +1,21 @@
 <a name="muxpy"/>
-### `mux.py` Multiplexing
+### `mux.py` Generic multiplexing
 
-* [`mux` Generic multiplexer](#mux)
-* [`demux` Generic demultiplexer](#demux)
-* [`ls_mux` Generic list/struct multiplexer](#ls_mux)
-* [`ls_demux` Generic list/struct demultiplexer](#ls_demux)
-* [`bitslice_select` Generic bit-slice selector](#bitslice_select)
-* [`byteslice_select` Generic byte-slice selector](#byteslice_select)
+* [`mux` Multiplexer](#mux)
+* [`demux` Demultiplexer](#demux)
+* [`ls_mux` List/struct multiplexer](#ls_mux)
+* [`ls_demux` List/struct demultiplexer](#ls_demux)
+* [`bitslice_select` Bit-slice selector](#bitslice_select)
+* [`byteslice_select` Byte-slice selector](#byteslice_select)
 
 
 ---
 <a name="mux"/>
-#### `mux` Generic multiplexer
+#### `mux` Multiplexer
 
 Example:
 ```python
-N = 3            # Some number
+N = 3            # Some number of inputs
 T = intbv(0)[8:] # Some type, e.g. bool, intbv, modbv
 
 din = [Signal(T) for _ in range(N)]
@@ -26,11 +26,11 @@ inst = mux(select, din, dout)
 ```
 ---
 <a name="demux"/>
-#### `demux` Generic demultiplexer
+#### `demux` Demultiplexer
 
 Example:
 ```python
-N = 3            # Some number
+N = 3            # Some number of outputs
 T = intbv(0)[8:] # Some type, e.g. bool, intbv, modbv
 
 din = Signal(T)
@@ -41,12 +41,12 @@ inst = demux(select, din, dout)
 ```
 ---
 <a name="ls_mux"/>
-#### `ls_mux` Generic list/struct multiplexer
+#### `ls_mux` Mist/struct multiplexer
 If data structure is represented by a list of signals, then `ls_mux` multiplexes data structures.
 
 Example:
 ```python
-N = 3   # Some number
+N = 3   # Some number if inputs
 T = [bool(0), intbv(0)[8:], modbv(0)[5:]] # List of types, used as struct prototype
 
 din = [[Signal(t) for t in T] for _ in range(N)]
@@ -57,12 +57,12 @@ inst = ls_mux(select, din, dout)
 ```
 ---
 <a name="ls_demux"/>
-#### `ls_demux` Generic list/struct demultiplexer
+#### `ls_demux` List/struct demultiplexer
 If data structure is represented by a list of signals, then `ls_demux` demultiplexes data structures.
 
 Example:
 ```python
-N = 3     # Some number
+N = 3     # Some number of outputs
 T = [bool(0), intbv(0)[8:], modbv(0)[5:]]    # List of types, used as struct prototype
 
 din = [Signal(t) for t in T]
@@ -73,7 +73,7 @@ inst = ls_mux(select, din, dout)
 ```
 ---
 <a name="bitslice_select"/>
-#### `bitslice_select` Generic bit-slice selector
+#### `bitslice_select` Bit-slice selector
 
 Example:
 ```python
@@ -82,14 +82,14 @@ SLICE_BITS = 3   # Must be <= INPUT_BITS
 MAX_OFFSET = INPUT_BITS - SLICE_BITS
 
 din = Signal(intbv(0)[INPUT_BITS:])
-slice = Signal(intbv(0)[SLICE_BITS:])
+dout = Signal(intbv(0)[SLICE_BITS:])
 bit_offset = Signal(intbv(0, min=0, max=MAX_OFFSET+1)
 
-inst =  byteslice_select(bit_offset, din, slice)
+inst =  bitslice_select(bit_offset, din, dout)
 ```
 ---
 <a name="byteslice_select"/>
-#### `byteslice_select` Generic byte-slice selector
+#### `byteslice_select` Byte-slice selector
 
 Example:
 ```python
@@ -98,8 +98,8 @@ SLICE_BYTES = 3   # Must be <= INPUT_BYTES
 MAX_OFFSET = INPUT_BYTES - SLICE_BYTES
 
 din = Signal(intbv(0)[INPUT_BYTES*8:])
-slice = Signal(intbv(0)[SLICE_BYTES*8:])
+dout = Signal(intbv(0)[SLICE_BYTES*8:])
 byte_offset = Signal(intbv(0, min=0, max=MAX_OFFSET+1)
 
-inst = byteslice_select(byte_offset, din, slice)
+inst = byteslice_select(byte_offset, din, dout)
 ```
