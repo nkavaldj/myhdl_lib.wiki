@@ -13,6 +13,8 @@
 <a name="mux"/>
 #### `mux` Multiplexer
 
+Combinatorial multiplexer that can take any number of inputs of any signal type (e.g. bool, intbv, modbv)
+
 Example:
 ```python
 N = 3            # Some number of inputs
@@ -28,6 +30,8 @@ inst = mux(select, din, dout)
 <a name="demux"/>
 #### `demux` Demultiplexer
 
+Combinatorial demultiplexer that can take any number of outputs of any signal type (e.g. bool, intbv, modbv)
+
 Example:
 ```python
 N = 3            # Some number of outputs
@@ -41,8 +45,11 @@ inst = demux(select, din, dout)
 ```
 ---
 <a name="ls_mux"/>
-#### `ls_mux` Mist/struct multiplexer
-If data structure is represented by a list of signals, then `ls_mux` multiplexes data structures.
+#### `ls_mux` List/struct multiplexer
+
+If data structure is represented by a list of signals, then `ls_mux` multiplexes data structures. 
+All list must have the same size.
+For each signal in the list `ls_mux` instantiates a combinatorial multiplexer, as all of them are controlled by common selector.
 
 Example:
 ```python
@@ -58,7 +65,10 @@ inst = ls_mux(select, din, dout)
 ---
 <a name="ls_demux"/>
 #### `ls_demux` List/struct demultiplexer
+
 If data structure is represented by a list of signals, then `ls_demux` demultiplexes data structures.
+All list must have the same size.
+For each signal in the list `ls_demux` instantiates a combinatorial demultiplexer, as all of them are controlled by common selector.
 
 Example:
 ```python
@@ -75,6 +85,8 @@ inst = ls_mux(select, din, dout)
 <a name="bitslice_select"/>
 #### `bitslice_select` Bit-slice selector
 
+Combinatorial bit-slice selector. Takes as input and output bit-vectors of any size with the restriction that input size >= output size. The `bitslice_select` assigns the output with a bit-slice taken from the input at bit position selected by the input bit_offset.
+
 Example:
 ```python
 INPUT_BITS = 20
@@ -90,6 +102,8 @@ inst =  bitslice_select(bit_offset, din, dout)
 ---
 <a name="byteslice_select"/>
 #### `byteslice_select` Byte-slice selector
+
+Combinatorial byte-slice selector. Input and output are bit-vectors of any size with the restriction that both must contain complete number of bytes and input size >= output size. The `byteslice_select` assigns the output with a slice taken from the input at the byte offset selected by the input byte_offset.
 
 Example:
 ```python
