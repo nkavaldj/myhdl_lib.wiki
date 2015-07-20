@@ -14,6 +14,10 @@
 ---
 <a name="rom"/>
 #### `rom` ROM
+Footprint:
+```python
+```
+
 ---
 <a name="ram_sp_rf"/>
 #### `ram_sp_rf` RAM, Single-Port, Read-First
