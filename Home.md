@@ -2,12 +2,12 @@ This wiki contains ...
 
 ##myhdl_lib/
 * [`mux.py` Multiplexing](Mux/#muxpy)
-    * [`mux` Generic multiplexer](Mux/#mux)
-    * [`demux` Generic demultiplexer](Mux/#demux)
-    * [`ls_mux` Generic list/struct multiplexer](Mux/#ls_mux)
-    * [`ls_demux` Generic list/struct demultiplexer](Mux/#ls_demux)
-    * [`bitslice_select` Generic bit-slice selector](Mux/#bitslice_select)
-    * [`byteslice_select` Generic byte-slice selector](Mux/#byteslice_select)
+    * [`mux` Multiplexer](Mux/#mux)
+    * [`demux` Demultiplexer](Mux/#demux)
+    * [`ls_mux` List/struct multiplexer](Mux/#ls_mux)
+    * [`ls_demux` List/struct demultiplexer](Mux/#ls_demux)
+    * [`bitslice_select` Bit-slice selector](Mux/#bitslice_select)
+    * [`byteslice_select` Byte-slice selector](Mux/#byteslice_select)
 * [`arbiter.py` Arbitration](Arbiter/#arbiterpy)
     * [`arbiter_priority` Priority arbiter](Arbiter/#priority) (TODO)
     * [`arbiter_roundrobin` Roundrobin arbiter](Arbiter/#roundrobin) (TODO)
