@@ -31,6 +31,7 @@ This wiki contains ...
     * [`ram_dp_wf` RAM, Dual-Port, Write-First](Mem/#ram_dp_wf) (TODO)
     * [`ram_dp_ar` RAM, Dual-Port, Asynchronous Read](Mem/#ram_dp_ar) (TODO)
 * [`fifo.py` FIFO]() (TODO)
+* [`fifo_async.py` Asynchronous FIFO]() (TODO)
 * [`fifo_speculative.py` Speculative FIFO]() (TODO)
 * [`pipeline_control.py` Pipeline controller]() (TODO)
 * [`stream.py` Streaming utilities](Stream/#streampy)
