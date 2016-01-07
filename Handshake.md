@@ -1,5 +1,6 @@
 <a name="handshakepy"/>
 ### `handshake.py` Handshake utilities
+A set of utilities for selection and synchronisation between multiple handshake interfaces
 * [`hs_join` Handshake join/synchronise](#hs_join)
 * [`hs_fork` Handshake fork/broadcast](#hs_fork)
 * [`hs_mux` Handshake multiplexor](#hs_mux)
