@@ -16,6 +16,7 @@ Footprint:
 ```python
 hs_join(ls_hsi, hso)
 ```
+Combinatorial circuit that synchronises a number of handshake sources interfaces with single handshake sink interface. Typical use-case would be in a module that synchronously receives data from multiple data sources: data is transferred from all sources to the receiving module only when all sources have valid data and the module is ready to receive. The number sources is variable and depends on the length of the list of handshake tuples ```(ready, valid)``` givens as first parameter ```ls_hsi```
 
 Example:
 ```python
