@@ -67,7 +67,7 @@ Footprint:
 hs_mux(sel, ls_hsi, hso)
 ```
 
-Combinatorial multiplexer of handshake interfaces. The input ```sel``` provides an index that selects an element form the list ```ls_hsi``` of input handshake tuples ```(ready, valid)```. The selected tuple is connects to the output handshake interface ```hso```, which is also supplied as a handshake tuple. The input interfaces that are not selected will have their ```ready``` signal deactivated (set to 0). If no input is selected, e.g. index out of range, the ```valid``` signal of the output interface will be deactivated (set to 0). 
+Combinatorial multiplexor of handshake interfaces. The input ```sel``` provides an index that selects an element form the list ```ls_hsi``` of input handshake tuples ```(ready, valid)```. The selected tuple is connects to the output handshake interface ```hso```, which is also supplied as a handshake tuple. The input interfaces that are not selected will have their ```ready``` signal deactivated (set to 0). If no input is selected, e.g. index out of range, the ```valid``` signal of the output interface will be deactivated (set to 0). 
 
 Example:
 ```python
@@ -95,7 +95,7 @@ Footprint:
 hs_demux(sel, hsi, ls_hso)
 ```
 
-Combinatorial demultiplexer of handshake interfaces. The input ```sel``` provides and index that selects an element from the list ```ls_hso``` of output handshake tuples ```(ready, valid)```. The selected tuple is connected to the input handshake interface ```hsi```, which is also supplied as a tuple. The output interfaces that are not selected will have their ```valid``` signal deactivated. If no output is selected, e.g. index out of range, the input interface will have its ```ready``` signal deactivated. 
+Combinatorial demultiplexor of handshake interfaces. The input ```sel``` provides and index that selects an element from the list ```ls_hso``` of output handshake tuples ```(ready, valid)```. The selected tuple is connected to the input handshake interface ```hsi```, which is also supplied as a tuple. The output interfaces that are not selected will have their ```valid``` signal deactivated. If no output is selected, e.g. index out of range, the input interface will have its ```ready``` signal deactivated. 
 
 Example:
 ```python
@@ -122,7 +122,7 @@ Footprint:
 hs_arbmux(rst, clk, ls_hsi, hso, sel, ARBITER_TYPE="priority")
 ```
 
-Combinatorial handshake multiplexer controlled by an arbiter. The arbiter selects which input handshake interface from the list ```ls_hsi``` will be connected to the output handshake interface ```hso```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the input interfaces with currently active ```valid``` signal.  
+Combinatorial handshake multiplexor controlled by an arbiter. The arbiter selects which input handshake interface from the list ```ls_hsi``` will be connected to the output handshake interface ```hso```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the input interfaces with currently active ```valid``` signal.  
 
 Example:
 ```python
@@ -153,7 +153,7 @@ Footprint:
 hs_arbdemux(rst, clk, hsi, ls_hso, sel, ARBITER_TYPE="priority")
 ```
 
-Combinatorial handshake demultiplexer controlled by an arbiter. The arbiter selects which output handshake interface from the list ```ls_hso``` will be connected to the input handshake interface ```hsi```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the output interfaces with currently active ```ready``` signal.  
+Combinatorial handshake demultiplexor controlled by an arbiter. The arbiter selects which output handshake interface from the list ```ls_hso``` will be connected to the input handshake interface ```hsi```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the output interfaces with currently active ```ready``` signal.  
 
 Example:
 ```python
