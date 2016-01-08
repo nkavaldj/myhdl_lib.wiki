@@ -95,6 +95,8 @@ Footprint:
 hs_demux(sel, hsi, ls_hso)
 ```
 
+Combinatorial demultiplexer of handshake interfaces. The input ```sel``` provides and index that selects an element from the list ```ls_hso``` of output handshake tuples ```(ready, valid)```. The selected tuple is connected to the input handshake interface ```hsi```, which is also supplied as a tuple. The output interfaces that are not selected will have their ```valid``` signal deactivated. If no output is selected, e.g. index out of range, the input interface will have its ```ready``` signal deactivated. 
+
 Example:
 ```python
 # Input handshake interface
@@ -105,9 +107,11 @@ select = Signal(intbv(0, min=0, max=N))
 ready_out = [Signal(bool(0)) for _ in range(N)]
 valid_out = [Signal(bool(0)) for _ in range(N)]
 
-inst = hs_demux(select, (ready_in, valid_in), [ (ready_out[0], valid_out[0]),
-                                                (ready_out[1], valid_out[1]),
-                                                (ready_out[2], valid_out[2]) ])
+inst = hs_demux(sel=select,
+                hsi=(ready_in, valid_in),
+                ls_hso=[(ready_out[0], valid_out[0]),
+                        (ready_out[1], valid_out[1]),
+                        (ready_out[2], valid_out[2])])
 ``` 
 ---
 <a name="hs_arbmux"/>
@@ -117,6 +121,8 @@ Footprint:
 ```python
 hs_arbmux(rst, clk, ls_hsi, hso, sel, ARBITER_TYPE="priority")
 ```
+
+Combinatorial handshake multiplexer controlled by an arbiter. The arbiter selects which input handshake interface from the list ```ls_hsi``` will be connected to the output handshake interface ```hso```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the input interfaces with currently active ```valid``` signal.  
 
 Example:
 ```python
@@ -130,9 +136,13 @@ ready_out = Signal(bool(0))
 valid_out = Signal(bool(0))
 select_out = Signal(intbv(0, min=0, max=N))
 
-inst = hs_arbmux(rst, clk, [ (ready_in[0], valid_in[0]), 
-                             (ready_in[1], valid_in[1]), 
-                             (ready_in[2], valid_in[2]) ], (ready_out, valid_out), select_out, ARBITER_TYPE="priority")
+inst = hs_arbmux(rst, clk, 
+                 ls_hsi=[(ready_in[0], valid_in[0]), 
+                         (ready_in[1], valid_in[1]), 
+                         (ready_in[2], valid_in[2])], 
+                 hso=(ready_out, valid_out), 
+                 sel=select_out, 
+                 ARBITER_TYPE="priority")
 ``` 
 ---
 <a name="hs_arbdemux"/>
@@ -142,6 +152,8 @@ Footprint:
 ```python
 hs_arbdemux(rst, clk, hsi, ls_hso, sel, ARBITER_TYPE="priority")
 ```
+
+Combinatorial handshake demultiplexer controlled by an arbiter. The arbiter selects which output handshake interface from the list ```ls_hso``` will be connected to the input handshake interface ```hsi```. The output ```sel``` presents the index of the selected interface. The parameter ```ARBITER_TYPE``` selects the type the arbiter: "priority" or "roundrobin". The arbiter arbitrates between the output interfaces with currently active ```ready``` signal.  
 
 Example:
 ```python
@@ -155,7 +167,11 @@ ready_out = [Signal(bool(0)) for _ in range(N)]
 valid_out = [Signal(bool(0)) for _ in range(N)]
 select_out = Signal(intbv(0, min=0, max=N))
 
-inst = hs_arbdemux(rst, clk, (ready_in, valid_in), [ (ready_out[0], valid_out[0]),
-                                                     (ready_out[1], valid_out[1]),
-                                                     (ready_out[2], valid_out[2]) ], select_out, ARBITER_TYPE="priority")
+inst = hs_arbdemux(rst, clk, 
+                   hsi=(ready_in, valid_in),
+                   ls_hso=[(ready_out[0], valid_out[0]),
+                           (ready_out[1], valid_out[1]),
+                           (ready_out[2], valid_out[2])],
+                   sel=select_out,
+                   ARBITER_TYPE="priority")
 ``` 
