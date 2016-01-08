@@ -16,7 +16,8 @@ Footprint:
 ```python
 hs_join(ls_hsi, hso)
 ```
-Combinatorial circuit that synchronises a number of handshake sources interfaces with single handshake sink interface. Typical use-case would be in a module that receives synchronously data from multiple data sources: data is transferred from all sources to the receiving module only when all sources have valid data and the module is ready to receive. The number of sources depends on the length of the list of handshake tuples ```(ready, valid)``` supplied as first parameter ```ls_hsi```
+
+Combinatorial circuit that synchronises a number of source handshake interfaces with single sink handshake interface. Typical use case would be a module that receives synchronously data from multiple data sources: data from all sources is transferred simultaneously to the receiving module only when all sources have valid data and the module is ready to receive. The number of sources is determined by the length of the list supplied as first parameter ```ls_hsi```. This list contains input handshake tuples ```(ready, valid)```. The output ```hso``` is also a handshake tuple.
 
 Example:
 ```python
@@ -27,9 +28,10 @@ valid_in = [Signal(bool(0)) for _ in range(N)]
 ready_out = Signal(bool(0))
 valid_out = Signal(bool(0))
 
-inst = hs_join([ (ready_in[0], valid_in[0]), 
-                 (ready_in[1], valid_in[1]), 
-                 (ready_in[2], valid_in[2]) ], (ready_out, valid_out))
+inst = hs_join(ls_hsi=[(ready_in[0], valid_in[0]), 
+                       (ready_in[1], valid_in[1]), 
+                       (ready_in[2], valid_in[2])],
+               hso=(ready_out, valid_out))
 ``` 
 ---
 <a name="hs_fork"/>
@@ -40,6 +42,8 @@ Footprint:
 hs_fork(hsi, ls_hso)
 ```
 
+Combinatorial circuit that synchronises single source handshake interface with a number sink handshake interfaces. Typical use case would be a module that sends synchronously data to multiple sinks: data is transferred from the module to all the sinks simultaneously only when all sinks are ready to receive and the module has valid data. The number of sinks is determined by the length of the list supplied as second parameter ```ls_hso```. This list contains output handshake tuples ```(ready, valid)```. The input ```hsi``` is also a handshake tuple.
+
 Example:
 ```python
 # Input handshake interface
@@ -49,9 +53,10 @@ N = 3 # Number of output handshake interfaces
 ready_out = [Signal(bool(0)) for _ in range(N)]
 valid_out = [Signal(bool(0)) for _ in range(N)]
 
-inst = hs_fork((ready_in, valid_in), [ (ready_out[0], valid_out[0]),
-                                       (ready_out[1], valid_out[1]),
-                                       (ready_out[2], valid_out[2]) ])
+inst = hs_fork(hsi=(ready_in, valid_in),
+               ls_hso=[(ready_out[0], valid_out[0]),
+                       (ready_out[1], valid_out[1]),
+                       (ready_out[2], valid_out[2]) ])
 ``` 
 ---
 <a name="hs_mux"/>
@@ -61,6 +66,8 @@ Footprint:
 ```python
 hs_mux(sel, ls_hsi, hso)
 ```
+
+Combinatorial multiplexer of handshake interfaces. The input ```sel``` provides an index that selects an element form the list ```ls_hsi``` of input handshake tuples ```(ready, valid)```. The selected tuple is connects to the output handshake interface ```hso```, which is also supplied as a handshake tuple. The input interfaces that are not selected will have their ```ready``` signal deactivated (set to 0). If no input is selected, e.g. index out of range, the ```valid``` signal of the output interface will be deactivated (set to 0). 
 
 Example:
 ```python
@@ -72,9 +79,11 @@ valid_in = [Signal(bool(0)) for _ in range(N)]
 ready_out = Signal(bool(0))
 valid_out = Signal(bool(0))
 
-inst = hs_mux(select, [ (ready_in[0], valid_in[0]), 
-                        (ready_in[1], valid_in[1]), 
-                        (ready_in[2], valid_in[2]) ], (ready_out, valid_out))
+inst = hs_mux(sel=select, 
+              ls_hsi=[(ready_in[0], valid_in[0]), 
+                      (ready_in[1], valid_in[1]), 
+                      (ready_in[2], valid_in[2])], 
+              hso=(ready_out, valid_out))
 ``` 
 
 ---
