@@ -1,5 +1,8 @@
 <a name="mempy"/>
 ### `mem.py` Memory models
+
+Models of different types of memories that follow the Xilinx memory design guidelines and naming conventions. 
+
 * [`rom` ROM](#rom)
 * [`ram_sp_rf` RAM, Single-Port, Read-First](#ram_sp_rf)
 * [`ram_sp_wf` RAM, Single-Port, Write-First](#ram_sp_wf)
