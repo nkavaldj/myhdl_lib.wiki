@@ -1,6 +1,7 @@
 <a name="handshakepy"/>
 ### `handshake.py` Handshake utilities
 A set of utilities for synchronisation between multiple handshake interfaces
+* [Handshake interface](#hs_interface)
 * [`hs_join` Handshake join/synchronise](#hs_join)
 * [`hs_fork` Handshake fork/broadcast](#hs_fork)
 * [`hs_mux` Handshake multiplexor](#hs_mux)
@@ -9,6 +10,19 @@ A set of utilities for synchronisation between multiple handshake interfaces
 * [`hs_arbdemux` Handshake arbiter demultiplexor](#hs_arbdemux)
 
 ---
+
+<a name="hs_interface"/>
+#### Handshake interface
+
+Handshake is a simple interface commonly used for synchronisation of data transfers between modules. Signals:
+* ready - indicates that the destination module is ready to receive in the current clock cycle 
+* valid - indicates that the source module is ready to transmit (has valid data) in the current clock cycle 
+* data - data to be transmitted
+
+[[figures/handshake.png|width=500px]]
+
+---
+
 <a name="hs_join"/>
 #### `hs_join` Handshake join/synchronise
 
