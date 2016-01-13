@@ -33,7 +33,7 @@ This wiki contains ...
 * [`fifo.py` FIFO]() (TODO)
 * [`fifo_async.py` Asynchronous FIFO]() (TODO)
 * [`fifo_speculative.py` Speculative FIFO]() (TODO)
-* [`pipeline_control.py` Pipeline controller](Pipeline control/#pipelinepy) (TODO)
+* [`pipeline_control.py` Pipeline controller](Pipeline/#pipelinepy) (TODO)
 * [`stream.py` Streaming utilities](Stream/#streampy)
     * [`bytecount` Counts bytes in a stream of packetised data ](Stream/#bytecount) (TODO)
     * [`checksum` Calculates checksum on a stream of packetised data](Stream/#checksum) (TODO)
