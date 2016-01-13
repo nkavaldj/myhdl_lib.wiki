@@ -15,7 +15,7 @@
 
 [[figures/pipe_ctrl_cell_full.png|width=450px]]
 
-[[figures/pipe_ctrl_chain_full.png|width=600px]]
+[[figures/pipe_ctrl_chain_full.png|width=700px]]
 
 [[figures/pipe_full.png|width=600px]]
 
