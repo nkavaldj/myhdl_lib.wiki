@@ -47,15 +47,39 @@ The `pipeline_control` unit can be seen as a regular structure of sequentially c
 
 [[figures/pipe_ctrl_cell_simple.png|width=250px]]
 
-A cell connects to the previous and the next cell via input and output handshake interface. Cell _i_ connects to cell _i+1_ via its output handshake interface (`ready[i]`, `valid[i]`), where `valid[i]` informs the next cell whether stage _i_ has valid data, and  `ready[i]` informs cell _i_ whether the next stage is ready to accept new data. Cell _i_ connect to cell _i-1_ via its input handshake interface (`ready[i-1]`, `valid[i-1]`), where `valid[i-1]` informs cell _i_ whether the previous stage has valid data, and the `ready[i-1]` informs the previous cell that stage _i_ is ready to accept new data. 
+A cell connects to the previous and the next cell via input and output handshake interface. Cell _i_ connects to cell _i+1_ via its output handshake interface (`ready[i]`, `valid[i]`), where `valid[i]` informs the next cell whether stage _i_ has valid data, and  `ready[i]` informs cell _i_ whether the next stage is ready to accept new data. Cell _i_ connect to cell _i-1_ via its input handshake interface (`ready[i-1]`, `valid[i-1]`), where `valid[i-1]` informs cell _i_ whether the previous stage has valid data, and the `ready[i-1]` informs the previous cell that stage _i_ is ready to accept new data.
+
+How can we modify this cell such that to avoid the limitations of the simple pipeline? 
+
+##### Cell with consumption control
+
+The next figure presents a modification of the simple pipeline control cell that gives control over the stage data consumption. A new signal `stop_rx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled for the previous cell and can run independently of it. The meaning of the signal `stop_rx[i]` can be defined as "I will not be consuming data". The processing stage can use this signal to tell its control cell that it does not require input data in the next clock cycle so the cell can enable the stage irrespectively of the state of the previous stage. The previous stage will see the stage as not ready, and will keep its data waiting to be consumed. 
 
 [[figures/pipe_ctrl_cell_stop_rx.png|width=350px]]
 
+Using this feature we can implement, for example, a stage which consumes single data from the previous stage and produces multiple data by activating its `stop_rx[i]` signal.
+
+##### Cell with production control
+
+The next figure presents a modification of the simple pipeline control cell that gives control over the stage data production. A new signal `stop_tx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled from the next cell and can run independently of it. The meaning of the `stop_tx[i]` signal can be defined as "I will not be producing data". The processing stage can use this signal to tell its control cell that it will not produce valid output in the next clock cycle so the cell can enable the stage irrespectively of the state of the next stage. The next stage will see the stage as not valid and will wait it to produce valid data. 
+
 [[figures/pipe_ctrl_cell_stop_tx.png|width=350px]]
+
+Using this feature we can implement, for example, a stage which consumes multiple data without producing anything and then produces a single data.
+
+##### Modified control cell
+
+When we combine the two modifications of the simple control cell, the modification that allows for consumption control and the modification that allows for production control, we get the modified control cell presented in the figure below. This cell interface its processing stage via three signals: the `en[i]` signal which enables the processing stage in the next clock cycle, and the `stop_rx[i]` and `stop_tx[i]` signals which allow the processing stage to control its data consumption and production in the next clock cycle.  
 
 [[figures/pipe_ctrl_cell_full.png|width=450px]]
 
+##### Modified pipeline control unit
+
+If we chain the modified cells we get the following regular structure that is used to build the modified `pipeline_control` unit. The handshake signals at the beginning and at the end of the chain are directly connected to the `pipeline_control` unit input and output handshake interfaces (`rx_ready`, `rx_valid`) and (`tx_ready`, `tx_valid`).
+
 [[figures/pipe_ctrl_chain_full.png|width=700px]]
+
+##### Modified generalised pipeline
 
 [[figures/pipe_full.png|width=600px]]
 
