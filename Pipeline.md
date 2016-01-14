@@ -62,6 +62,7 @@ Using this feature we can implement, for example, a stage which consumes single 
 ##### Cell with production control
 
 The next figure presents a modification of the simple pipeline control cell that gives control over the stage data production. A new signal `stop_tx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled from the next cell and can run independently of it. The meaning of the `stop_tx[i]` signal can be defined as "I will not be producing data". The processing stage can use this signal to tell its control cell that it will not produce valid output in the next clock cycle so the cell can enable the stage irrespectively of the state of the next stage. The next stage will see the stage as not valid and will wait it to produce valid data. 
+The dashed connection between the output of the flipflop and the OR gate is optional. If present, it will enable the stage operation when the stage is empty. Usually this is referred to as _bubble compression_.
 
 [[figures/pipe_ctrl_cell_stop_tx.png|width=350px]]
 
@@ -75,13 +76,19 @@ When we combine the two modifications of the simple control cell, the modificati
 
 ##### Modified pipeline control unit
 
-If we chain the modified cells we get the following regular structure that is used to build the modified `pipeline_control` unit. The handshake signals at the beginning and at the end of the chain are directly connected to the `pipeline_control` unit input and output handshake interfaces (`rx_ready`, `rx_valid`) and (`tx_ready`, `tx_valid`).
+If we chain the modified cells we get the following regular structure that is used to build the modified `pipeline_control` unit.
 
 [[figures/pipe_ctrl_chain_full.png|width=700px]]
+
+The handshake signals at the beginning and at the end of the chain are directly connected to the `pipeline_control` unit input and output handshake interfaces (`rx_ready`, `rx_valid`) and (`tx_ready`, `tx_valid`).
 
 ##### Modified generalised pipeline
 
 [[figures/pipe_full.png|width=600px]]
+
+The figure above shows how we can use our modified `pipeline_control` unit for building a generalised pipeline. Every stage in this pipeline can be a finite state machine (FSM) which advances through its states only when enabled by `en[i]`. The FSM can control its data consumption and production rate on a clock by clock basis via the `stop_rx[i]` and `stop_tx[i]` signals. It is important to note that the `stop_rx[i]` and `stop_tx[i]` signals **must be registered** and the FSM output in order to avoid the creation of combinatorial loops.
+
+In some stages where control over the production or consumption rate is not needed, the `stop_rx[i]` or/and `stop_tx[i]` can be set to 0 and not used. If all `stop_rx[i]` and `stop_tx[i]` signals are set to 0, the pipeline control reduces to the simple `pipeline_control` unit.
 
 ---
 <a name="pipeline_control"/>
