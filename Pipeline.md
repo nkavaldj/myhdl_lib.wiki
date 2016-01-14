@@ -17,15 +17,37 @@ When building a data processing pipeline we usually have two concerns:
 
 While the data processing is an application dependent concern, the pipeline stages synchronisation usually is not application dependent and allows one and the same generic solution to be used for different applications. We can encapsulate this solution in a generic reusable module called `pipeline_control`.
 
-The figure below shows a simple generalised data processing pipeline. The data processing path is shown shaded and the synchronisation logic is encapsulated in the `pipeline_control` unit. The data processing path consists of sequence of pipeline stages, as the output of one stage is input for the next stage. Stage _i_ takes the result produced by stage _i-1_, applies a combinatorial function `comb_i` on it, and registers the output in `reg_i` from where the next stage _i+1_ will take it. Thus a stage consist of a combinatorial function and a register for the result. The combinatorial function is optional, it can be skipped as in the case of stage 0, but the register is mandatory.
-
-The `pipeline_control` unit synchronises the data movement in the pipeline. Input data `rx_data` is consumed only when the stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the stream is ready to accept it (`tx_ready` is 1). Inside the pipeline data movement is controlled by the `en[i]` signals which enable the registration of the result of stage _i_.
+##### Simple generalised pipeline 
 
 [[figures/pipe_simple.png|width=600px]]
 
+The figure above shows a simple generalised data processing pipeline. The data processing path is shown shaded and the synchronisation logic is encapsulated in a unit called `pipeline_control`. The data processing path consists of sequence of pipeline stages, as the output of one stage is input for the next stage. Stage _i_ takes the result produced by stage _i-1_, applies a combinatorial function `comb_i` on it, and registers the output in `reg_i` from where the next stage _i+1_ will take it. Thus a stage consist of a combinatorial function and a register for the result. The combinatorial function is optional, it can be skipped as in the case of stage 0, but the register is mandatory.
+
+The `pipeline_control` unit synchronises the data movement in the pipeline. Input data `rx_data` is consumed only when the stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the stream is ready to accept it (`tx_ready` is 1). Inside the pipeline data movement is controlled by the `en[i]` signals which enable the registration of the result of stage _i_.
+
+##### Simple pipeline control unit
+
 [[figures/pipe_ctrl_simple.png|width=600px]]
 
+The figure above presents an implementation of a pipeline control unit. This implementation contains one flipflop and one AND gate per stage. The flipflop registers whether the stage contains valid data and the gate enables the pipeline stage to register its next data. The OR gate at the end of the pipeline enables the pipeline to operate and prepare its next result even if the output stream is not ready to accept data. The pipeline will continue to operate also when the input stream does not have valid data. In this case the pipeline will not consume input data, but the data that is already in the pipeline will continue to move towards the output. 
+
+If we can assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back,  the `tx_ready` signal can be constantly set to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
+
+##### Limitations of the simple pipeline
+
+For many applications the simple data processing pipeline presented above gives us what we need, but there are applications where that is not enough. The main limitations of the simple pipeline comes for the following assumptions it makes about the application:
+* Data processing in a stage takes exactly one clock cycle - we cannot have a stage where processing takes more than one clock cycle or variable number of cycles
+* For each consumed data a stage immediately produces exactly one data (single rate) - we cannot have a stage that consumes one data and produces more that one data or a stage that needs to consume more than one data in order to produce a single data (multi rate)
+
+We will modify the pipeline design such that these two limitations are avoided.
+
+##### Pipeline control cell
+
+The `pipeline_control` unit can be seen as a regular structure of sequentially connected cells. One such a cell is shown in the next figure. 
+
 [[figures/pipe_ctrl_cell_simple.png|width=250px]]
+
+A cell connects to the previous and the next cell via input and output handshake interface. Cell _i_ connects to cell _i+1_ via its output handshake interface (`ready[i]`, `valid[i]`), where `valid[i]` informs the next cell whether stage _i_ has valid data, and  `ready[i]` informs cell _i_ whether the next stage is ready to accept new data. Cell _i_ connect to cell _i-1_ via its input handshake interface (`ready[i-1]`, `valid[i-1]`), where `valid[i-1]` informs cell _i_ whether the previous stage has valid data, and the `ready[i-1]` informs the previous cell that stage _i_ is ready to accept new data. 
 
 [[figures/pipe_ctrl_cell_stop_rx.png|width=350px]]
 
