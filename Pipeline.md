@@ -29,15 +29,15 @@ The `pipeline_control` unit synchronises the data movement in the pipeline. It d
 
 [[figures/pipe_ctrl_simple.png|width=600px]]
 
-The figure above presents an implementation of a pipeline control unit. This implementation contains one flipflop and one AND gate per stage. The flipflop registers whether the stage contains valid data and the gate enables the pipeline stage to register its next data. The OR gate at the end of the pipeline enables the pipeline to prepare its next result even if the output stream is not ready to accept data. The pipeline continues to operate even when the input stream does not have valid data. In this case the pipeline will not consume input data, but the data that is already in the pipeline will continue to move towards the output. 
+The figure above presents an implementation of a pipeline control unit. This implementation contains one flipflop and one AND gate per stage. The flipflop registers whether the stage contains valid data and the gate enables the pipeline stage to register its next data. The OR gate at the end of the pipeline enables the pipeline to prepare its next result even if the output stream is not ready to accept data. When the input stream does not have valid data, the pipeline continues to operate. In this case the pipeline dose not consume input data, but the data that is already in the pipeline will continue to move towards the output allowing all results to be drained. 
 
-If we can assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back pressure, the `tx_ready` signal can be set constantly to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
+If it can be assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back pressure, the `tx_ready` signal can be set constantly to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
 
 ##### Limitations of the simple pipeline
 
 For many applications the simple data processing pipeline presented above gives us what we need, but there are applications where that is not enough. The main limitations of the simple pipeline comes for the following assumptions it makes about the application:
-* Data processing in a stage takes exactly one clock cycle - we cannot have a stage where processing takes more than one clock cycle or variable number of cycles
-* For each consumed data a stage immediately produces exactly one data (single rate) - we cannot have a stage that consumes one data and produces more that one data or a stage that needs to consume more than one data in order to produce a single data (multi rate)
+* Data processing in a stage takes exactly one clock cycle - we cannot have a stage where processing takes more than one clock cycle or take variable number of cycles
+* For each consumed data a stage produces immediately exactly one data (single rate) - we cannot have a stage that consumes one data and produces more that one data or a stage that needs to consume more than one data in order to produce a single data (multi rate)
 
 We will modify the pipeline design such that these two limitations are avoided.
 
@@ -47,13 +47,13 @@ The `pipeline_control` unit can be seen as a regular structure of sequentially c
 
 [[figures/pipe_ctrl_cell_simple.png|width=250px]]
 
-A cell connects to the previous and the next cell via input and output handshake interface. Cell _i_ connects to cell _i+1_ via its output handshake interface (`ready[i]`, `valid[i]`), where `valid[i]` informs the next cell whether stage _i_ has valid data, and  `ready[i]` informs cell _i_ whether the next stage is ready to accept new data. Cell _i_ connect to cell _i-1_ via its input handshake interface (`ready[i-1]`, `valid[i-1]`), where `valid[i-1]` informs cell _i_ whether the previous stage has valid data, and the `ready[i-1]` informs the previous cell that stage _i_ is ready to accept new data.
+A cell connects to the previous cell and to the next cell via input and output handshake interface. Cell _i_ connects to cell _i+1_ via its output handshake interface (`ready[i]`, `valid[i]`), where `valid[i]` informs the next cell whether stage _i_ has valid data, and  `ready[i]` informs cell _i_ whether the next stage is ready to accept new data. Cell _i_ connect to cell _i-1_ via its input handshake interface (`ready[i-1]`, `valid[i-1]`), where `valid[i-1]` informs cell _i_ whether the previous stage has valid data, and the `ready[i-1]` informs the previous cell that stage _i_ is ready to accept new data.
 
 How can we modify this cell such that to avoid the limitations of the simple pipeline? 
 
 ##### Cell with consumption control
 
-The next figure presents a modification of the simple pipeline control cell that gives control over the stage data consumption. A new signal `stop_rx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled for the previous cell and can run independently of it. The meaning of the signal `stop_rx[i]` can be defined as "I will not be consuming data". The processing stage can use this signal to tell its control cell that it does not require input data in the next clock cycle so the cell can enable the stage irrespectively of the state of the previous stage. The previous stage will see the stage as not ready, and will keep its data waiting to be consumed. 
+The next figure presents a modification of the simple cell that gives control over the stage data consumption. A new signal `stop_rx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled for the previous cell and can run independently of it. The meaning of the signal `stop_rx[i]` can be defined as "I will not be consuming data". The processing stage can use this signal to tell its control cell that it does not require input data in the next clock cycle so the stage can be enabled irrespectively of the state of the previous stage. The previous stage will see the stage as not ready, and will keep its data waiting to be consumed. 
 
 [[figures/pipe_ctrl_cell_stop_rx.png|width=350px]]
 
@@ -61,7 +61,8 @@ Using this feature we can implement, for example, a stage which consumes single 
 
 ##### Cell with production control
 
-The next figure presents a modification of the simple pipeline control cell that gives control over the stage data production. A new signal `stop_tx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled from the next cell and can run independently of it. The meaning of the `stop_tx[i]` signal can be defined as "I will not be producing data". The processing stage can use this signal to tell its control cell that it will not produce valid output in the next clock cycle so the cell can enable the stage irrespectively of the state of the next stage. The next stage will see the stage as not valid and will wait it to produce valid data. 
+The next figure presents a modification of the simple cell that gives control over the stage data production. A new signal `stop_tx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled from the next cell and can run independently of it. The meaning of the `stop_tx[i]` signal can be defined as "I will not be producing data". The processing stage can use this signal to tell its control cell that it will not produce valid output in the next clock cycle so the stage can be enabled irrespectively of the state of the next stage. The next stage will see the stage as not valid and will wait it to produce valid data. 
+
 The dashed connection between the output of the flipflop and the OR gate is optional. If present, it will enable the stage operation when the stage is empty. Usually this is referred to as _bubble compression_.
 
 [[figures/pipe_ctrl_cell_stop_tx.png|width=350px]]
@@ -70,7 +71,7 @@ Using this feature we can implement, for example, a stage which consumes multipl
 
 ##### Modified control cell
 
-When we combine the two modifications of the simple control cell, the modification that allows for consumption control and the modification that allows for production control, we get the modified control cell presented in the figure below. This cell interface its processing stage via three signals: the `en[i]` signal which enables the processing stage in the next clock cycle, and the `stop_rx[i]` and `stop_tx[i]` signals which allow the processing stage to control its data consumption and production in the next clock cycle.  
+When we combine the two modifications of the simple control cell presented above, the modification that allows for consumption control and the modification that allows for production control, we get the modified control cell presented in the figure below. This cell interfaces its processing stage via three signals: the `en[i]` signal which enables the processing stage in the next clock cycle, and the `stop_rx[i]` and `stop_tx[i]` signals which allow the processing stage to control its data consumption and production in the next clock cycle.  
 
 [[figures/pipe_ctrl_cell_full.png|width=450px]]
 
@@ -86,7 +87,7 @@ The handshake signals at the beginning and at the end of the chain are directly 
 
 [[figures/pipe_full.png|width=600px]]
 
-The figure above shows how we can use our modified `pipeline_control` unit for building a generalised pipeline. Every stage in this pipeline can be a finite state machine (FSM) which advances through its states only when enabled by `en[i]`. The FSM can control its data consumption and production rate on a clock by clock basis via the `stop_rx[i]` and `stop_tx[i]` signals. It is important to note that the `stop_rx[i]` and `stop_tx[i]` signals **must be registered** and the FSM output in order to avoid the creation of combinatorial loops.
+The figure above shows how we can use our modified `pipeline_control` unit for building a generalised pipeline. Every stage in this pipeline can be a finite state machine (FSM) that advances through its states only when enabled by `en[i]`. The FSM can control its data consumption and production rate on a clock by clock basis via the `stop_rx[i]` and `stop_tx[i]` signals. It is important to note that the `stop_rx[i]` and `stop_tx[i]` signals **must be registered** with the FSM output in order to avoid the creation of combinatorial loops.
 
 In some stages where control over the production or consumption rate is not needed, the `stop_rx[i]` or/and `stop_tx[i]` can be set to 0 and not used. If all `stop_rx[i]` and `stop_tx[i]` signals are set to 0, the pipeline control reduces to the simple `pipeline_control` unit.
 
@@ -149,9 +150,9 @@ Two's complement conversion of a binary number
 
 Example 2:
 
-An example how to use the pipeline_control signal stop_rx for creating a pipeline that produces more data than it consumes. The full example can be found in `examples/pipline_control_stop_rx.py`
+An example how to use the pipeline_control signal `stop_rx` for creating a pipeline that produces more data than it consumes. The full example can be found in `examples/pipline_control_stop_rx.py`
 
-For every received input data A generates a sequence of 4 output data 2*A, 2*(A+1), 2*(A+2), 2*(A+3)
+For every received input data A, generate a sequence of 4 output data 2*A, 2*(A+1), 2*(A+2), 2*(A+3)
 ```python
     DATA_WIDTH = len(rx_dat)
     NUM_STAGES = 3
@@ -217,10 +218,10 @@ For every received input data A generates a sequence of 4 output data 2*A, 2*(A+
 ```
 
 Example 3:
-The full example can be found in `examples/pipline_control_stop_tx.py`
+
+An example how to use the pipeline_control signal `stop_tx` for creating a pipeline that consumes more data than it produces. The full example can be found in `examples/pipline_control_stop_tx.py`
 
 Calculates the arithmetic mean of every 4 consecutive input numbers
-
 ```python
     DATA_WIDTH = len(rx_dat)
     NUM_STAGES = 3
