@@ -1,7 +1,7 @@
 <a name="pipelinepy"/>
 ### `pipeline_control.py` Pipeline control unit
 
-Generic synchronisation unit for data processing pipelines. Synchronises the operation of the pipeline stages.  
+Generic control unit for data processing pipelines. Synchronises the operation of the pipeline stages.  
 
 * [Data processing pipeline](#pipeline_simple) 
 * [`pipeline_control` Pipeline control unit](#pipeline_control)
@@ -9,13 +9,13 @@ Generic synchronisation unit for data processing pipelines. Synchronises the ope
 ---
 <a name="pipeline_simple"/>
 #### Data processing pipeline
-Data processing pipeline is unit that operates on a stream of data. It takes data from an input stream, applies some application dependent processing on the data and sends the result on an output stream. The processing is split in number of sequential steps, each step executed by a separate pipeline stage. We will assume that the input stream and output stream are controlled by a simple handshake interface.
+Data processing pipeline is processing unit that operates on a stream of data. It takes data from an input stream, processes the data and sends the result on an output stream. The data processing is divided in number of sequential steps, each step executed by separate logic called pipeline stage. We will assume that the input stream and output stream are controlled by a simple handshake interface.
 
 When building a data processing pipeline we usually have two concerns: 
 * what data processing to be done in each pipeline stage
 * how to synchronise the operation of the pipeline stages
 
-While the data processing is an application dependent concern, the pipeline stages synchronisation usually is not application dependent and allows one and the same generic solution to be used for different applications. We can encapsulate this solution in a generic reusable module called `pipeline_control`.
+While the data processing is an application dependent, the pipeline stages synchronisation usually is not application dependent and allows one and the same generic solution to be used for different applications. We can encapsulate this solution in a generic reusable module and call it `pipeline_control`.
 
 ##### Simple generalised pipeline 
 
@@ -23,7 +23,7 @@ While the data processing is an application dependent concern, the pipeline stag
 
 The figure above shows a simple generalised data processing pipeline. The data processing path is shown shaded and the synchronisation logic is encapsulated in a unit called `pipeline_control`. The data processing path consists of sequence of pipeline stages, as the output of one stage is input for the next stage. Stage _i_ takes the result produced by stage _i-1_, applies a combinatorial function `comb_i` on it, and registers the output in `reg_i` from where the next stage _i+1_ will take it. Thus a stage consist of a combinatorial function and a register for the result. The combinatorial function is optional, it can be skipped as in the case of stage 0, but the register is mandatory.
 
-The `pipeline_control` unit synchronises the data movement in the pipeline. Input data `rx_data` is consumed only when the stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the stream is ready to accept it (`tx_ready` is 1). Inside the pipeline data movement is controlled by the `en[i]` signals which enable the registration of the result of stage _i_.
+The `pipeline_control` unit synchronises the data movement in the pipeline. It does this by enabling the registers `reg_i` through the enable signals `en[i]`. Input data `rx_data` is consumed only when the input stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the output stream is ready to accept it (`tx_ready` is 1).
 
 ##### Simple pipeline control unit
 
