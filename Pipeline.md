@@ -25,13 +25,13 @@ The figure above shows a simple generalised data processing pipeline. The data p
 
 The `pipeline_control` unit synchronises the data movement in the pipeline. It does this by enabling the registers `reg_i` through the enable signals `en[i]`. Input data `rx_data` is consumed only when the input stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the output stream is ready to accept it (`tx_ready` is 1).
 
-##### Simple pipeline control unit
+##### Simple `pipeline_control` unit
 
 [[figures/pipe_ctrl_simple.png|width=600px]]
 
-The figure above presents an implementation of a pipeline control unit. This implementation contains one flipflop and one AND gate per stage. The flipflop registers whether the stage contains valid data and the gate enables the pipeline stage to register its next data. The OR gate at the end of the pipeline enables the pipeline to operate and prepare its next result even if the output stream is not ready to accept data. The pipeline will continue to operate also when the input stream does not have valid data. In this case the pipeline will not consume input data, but the data that is already in the pipeline will continue to move towards the output. 
+The figure above presents an implementation of a pipeline control unit. This implementation contains one flipflop and one AND gate per stage. The flipflop registers whether the stage contains valid data and the gate enables the pipeline stage to register its next data. The OR gate at the end of the pipeline enables the pipeline to prepare its next result even if the output stream is not ready to accept data. The pipeline continues to operate even when the input stream does not have valid data. In this case the pipeline will not consume input data, but the data that is already in the pipeline will continue to move towards the output. 
 
-If we can assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back,  the `tx_ready` signal can be constantly set to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
+If we can assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back pressure, the `tx_ready` signal can be set constantly to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
 
 ##### Limitations of the simple pipeline
 
