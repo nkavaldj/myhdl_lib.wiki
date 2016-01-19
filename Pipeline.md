@@ -4,6 +4,15 @@
 Generic control unit for data processing pipelines. Synchronises the operation of the pipeline stages.  
 
 * [Data processing pipeline](#pipeline_simple) 
+  * [Simple generalised pipeline](#simple_generalised_pipeline)
+  * [Simple `pipeline_control` unit](#simple_pipeline_control_unit)
+  * [Limitations of the simple pipeline](#limitations_of_the_simple_pipeline)
+  * [Pipeline control cell](#pipeline_control_cell)
+  * [Cell with consumption control](#cell_with_consumption_control)
+  * [Cell with production control](#cell_with_production_control)
+  * [Modified control cell](#modified_control_cell)
+  * [Modified pipeline control unit](#modified_pipeline_control_unit)
+  * [Modified generalised pipeline](#modified_generalised_pipeline)
 * [`pipeline_control` Pipeline control unit](#pipeline_control)
 
 ---
@@ -17,6 +26,7 @@ When building a data processing pipeline we usually have two concerns:
 
 While the data processing is an application dependent, the pipeline stages synchronisation usually is not application dependent and allows one and the same generic solution to be used for different applications. We can encapsulate this solution in a generic reusable module and call it `pipeline_control`.
 
+<a name="simple_generalised_pipeline"/>
 ##### Simple generalised pipeline 
 
 [[figures/pipe_simple.png|width=600px]]
@@ -25,6 +35,7 @@ The figure above shows a simple generalised data processing pipeline. The data p
 
 The `pipeline_control` unit synchronises the data movement in the pipeline. It does this by enabling the registers `reg_i` through the enable signals `en[i]`. Input data `rx_data` is consumed only when the input stream has valid data (`rx_valid` is 1) and when the pipeline is ready to accept it (`rx_ready` is 1). Output data `tx_data` is produced only when the pipeline has valid data (`tx_valid` is 1) and when the output stream is ready to accept it (`tx_ready` is 1).
 
+<a name="simple_pipeline_control_unit"/>
 ##### Simple `pipeline_control` unit
 
 [[figures/pipe_ctrl_simple.png|width=600px]]
@@ -33,6 +44,7 @@ The figure above presents an implementation of a pipeline control unit. This imp
 
 If it can be assume that the output stream will always be ready to accept data, then the `pipelin_control` unit does not need to support back pressure, the `tx_ready` signal can be set constantly to 1, the gates can be optimised away and the `pipeline_control` unit reduces to a shift register, an implementation often used in practice.
 
+<a name="limitations_of_the_simple_pipeline"/>
 ##### Limitations of the simple pipeline
 
 For many applications the simple data processing pipeline presented above gives us what we need, but there are applications where that is not enough. The main limitations of the simple pipeline comes for the following assumptions it makes about the application:
@@ -41,6 +53,7 @@ For many applications the simple data processing pipeline presented above gives 
 
 We will modify the pipeline design such that these two limitations are avoided.
 
+<a name="pipeline_control_cell"/>
 ##### Pipeline control cell
 
 The `pipeline_control` unit can be seen as a regular structure of sequentially connected cells. One such a cell is shown in the next figure. 
@@ -51,6 +64,7 @@ A cell connects to the previous cell and to the next cell via input and output h
 
 How can we modify this cell such that to avoid the limitations of the simple pipeline? 
 
+<a name="cell_with_consumption_control"/>
 ##### Cell with consumption control
 
 The next figure presents a modification of the simple cell that gives control over the stage data consumption. A new signal `stop_rx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled for the previous cell and can run independently of it. The meaning of the signal `stop_rx[i]` can be defined as "I will not be consuming data". The processing stage can use this signal to tell its control cell that it does not require input data in the next clock cycle so the stage can be enabled irrespectively of the state of the previous stage. The previous stage will see the stage as not ready, and will keep its data waiting to be consumed. 
@@ -59,6 +73,7 @@ The next figure presents a modification of the simple cell that gives control ov
 
 Using this feature we can implement, for example, a stage which consumes single data from the previous stage and produces multiple data by activating its `stop_rx[i]` signal.
 
+<a name="cell_with_production_control"/>
 ##### Cell with production control
 
 The next figure presents a modification of the simple cell that gives control over the stage data production. A new signal `stop_tx[i]` is introduced. If this signal is 0, the cell operates as before. If the signal is 1, the cell is decoupled from the next cell and can run independently of it. The meaning of the `stop_tx[i]` signal can be defined as "I will not be producing data". The processing stage can use this signal to tell its control cell that it will not produce valid output in the next clock cycle so the stage can be enabled irrespectively of the state of the next stage. The next stage will see the stage as not valid and will wait it to produce valid data. 
@@ -69,12 +84,14 @@ The dashed connection between the output of the flipflop and the OR gate is opti
 
 Using this feature we can implement, for example, a stage which consumes multiple data without producing anything and then produces a single data.
 
+<a name="modified_control_cell"/>
 ##### Modified control cell
 
 When we combine the two modifications of the simple control cell presented above, the modification that allows for consumption control and the modification that allows for production control, we get the modified control cell presented in the figure below. This cell interfaces its processing stage via three signals: the `en[i]` signal which enables the processing stage in the next clock cycle, and the `stop_rx[i]` and `stop_tx[i]` signals which allow the processing stage to control its data consumption and production in the next clock cycle.  
 
 [[figures/pipe_ctrl_cell_full.png|width=450px]]
 
+<a name="modified_pipeline_control_unit"/>
 ##### Modified pipeline control unit
 
 If we chain the modified cells we get the following regular structure that is used to build the modified `pipeline_control` unit.
@@ -83,6 +100,7 @@ If we chain the modified cells we get the following regular structure that is us
 
 The handshake signals at the beginning and at the end of the chain are directly connected to the `pipeline_control` unit input and output handshake interfaces (`rx_ready`, `rx_valid`) and (`tx_ready`, `tx_valid`).
 
+<a name="modified_generalised_pipeline"/>
 ##### Modified generalised pipeline
 
 [[figures/pipe_full.png|width=600px]]
