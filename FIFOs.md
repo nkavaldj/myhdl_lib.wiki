@@ -33,11 +33,25 @@ def fifo(rst, clk, full, we, din, empty, re, dout, afull=None, aempty=None, aful
 
 <a name="fifoasyncpy"/>
 ### `fifo_async.py` Asynchronous FIFO
+The asynchronous FIFO design uses Gray codes and is based on the design described in:
+> Clifford E. Cummings, "Simulation and Synthesis Techniques for Asynchronous FIFO Design," SNUG 2002 (Synopsys Users Group Conference, San Jose, CA, 2002) User Papers, March 2002, Section TB2, 2nd paper. Also available at www.sunburst-design.com/papers 
+
 
 Footprint:
 ```python
 def fifo_async(wrst, rrst, wclk, rclk, wfull, we, wdata, rempty, re, rdata, depth=None, width=None)
 ```
+
+##### Parameters:
+* `depth` - fifo depth, must be power of 2 and >=4; if not set or set to `None` default value 4 is used
+* `width` - data width in bits, must be >= 0; if not set or set to `None` the `wdata` width is used
+
+##### Fearures:
+* `we` when `wfull` does not change the fifo state - allows fifo to be connected to a handshake interface: `ready <= not wfull`, `we <= valid`
+* `re` when `rempty` does not change the fifo state - allows fifo to be connected to a handshake interface: `re <= ready`, `valid <= not rempty`
+* `width` can be 0 (fifo without data storage) - allows fifo to be used as event buffer
+
+
 <a name="fifospecpy"/>
 ### `fifo_speculative.py` Speculative FIFO
 
