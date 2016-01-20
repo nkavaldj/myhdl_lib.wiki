@@ -60,4 +60,11 @@ Footprint:
 def fifo_speculative(rst, clk, full, we, din, empty, re, dout, wr_commit=None, wr_discard=None, rd_commit=None, rd_discard=None, afull=None, aempty=None, count=None, afull_th=None, aempty_th=None, ovf=None, udf=None, count_max=None,  depth=None, width=None)
 ```
 
+Speculative FIFO is a FIFO that supports speculative write and speculative read operations.
+
 [[figures/fifo_spec.png|width=700px]]
+
+#### Speculative write
+Speculative write operation is needed when we write data for which we are not sure yet whether they should go in to the FIFO or should be dropped. For example, when receiving a network packet we want to store it somewhere, but until we receive the checksum at the end of the packet we do not know whether the packet is correct and should be processed or it is corrupted and should be dropped. 
+
+#### Speculative read
