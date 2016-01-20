@@ -60,11 +60,14 @@ Footprint:
 def fifo_speculative(rst, clk, full, we, din, empty, re, dout, wr_commit=None, wr_discard=None, rd_commit=None, rd_discard=None, afull=None, aempty=None, count=None, afull_th=None, aempty_th=None, ovf=None, udf=None, count_max=None,  depth=None, width=None)
 ```
 
-Speculative FIFO is a FIFO that supports speculative write and speculative read operations.
+Speculative FIFO is a FIFO that supports _speculative write_ and _speculative read_ operations.
 
 [[figures/fifo_spec.png|width=700px]]
 
 #### Speculative write
-Speculative write operation is needed when we write data for which we are not sure yet whether they should go in to the FIFO or should be dropped. For example, when receiving a network packet we want to store it somewhere, but until we receive the checksum at the end of the packet we do not know whether the packet is correct and should be processed or it is corrupted and should be dropped. 
+Speculative write operation can be used for writing in the FIFO data for which we are not sure yet whether they should go in the FIFO or should be dropped. For example, when receiving a network packet we want to store it somewhere, but until we receive the checksum at the end of the packet we do not know whether the packet is correct and should be processed or it is corrupted and should be dropped. The speculative FIFO gives the opportunity to write the data into the FIFO and postpone the decision whether these data should appear at the FIFO's output for reading or should be dropped. 
+
+In respect of the speculative write, the FIFO can be seen as consisting of two areas: _speculative write area_ and _FIFO area_. All data written into the FIFO go in the speculative write area, where it is stored temporarily. While there, the data is not visible from the read side of the FIFO, which means that the reader can see an empty FIFO even when there is data in the speculative write area. From the speculative write area the data is either moved to the FIFO area, from where it can be read, or it is dropped from the FIFO, in which case data is lost. 
+
 
 #### Speculative read
