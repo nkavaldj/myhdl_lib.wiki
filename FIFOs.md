@@ -59,3 +59,5 @@ Footprint:
 ```python
 def fifo_speculative(rst, clk, full, we, din, empty, re, dout, wr_commit=None, wr_discard=None, rd_commit=None, rd_discard=None, afull=None, aempty=None, count=None, afull_th=None, aempty_th=None, ovf=None, udf=None, count_max=None,  depth=None, width=None)
 ```
+
+[[figures/fifo_spec.png|width=600px]]
