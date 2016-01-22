@@ -26,6 +26,8 @@ Handshake is a simple interface commonly used for synchronisation of data transf
 <a name="hs_join"/>
 #### `hs_join` Handshake join/synchronise
 
+[[figures/hs_join.png|width=300px]]
+
 Footprint:
 ```python
 hs_join(ls_hsi, hso)
@@ -51,6 +53,8 @@ inst = hs_join(ls_hsi=[(ready_in[0], valid_in[0]),
 <a name="hs_fork"/>
 #### `hs_fork` Handshake fork/broadcast
 
+[[figures/hs_fork.png|width=300px]]
+
 Footprint:
 ```python
 hs_fork(hsi, ls_hso)
@@ -75,6 +79,8 @@ inst = hs_fork(hsi=(ready_in, valid_in),
 ---
 <a name="hs_mux"/>
 #### `hs_mux` Handshake multiplexor
+
+[[figures/hs_mux.png|width=400px]]
 
 Footprint:
 ```python
@@ -103,6 +109,8 @@ inst = hs_mux(sel=select,
 ---
 <a name="hs_demux"/>
 #### `hs_demux` Handshake demultiplexor
+
+[[figures/hs_demux.png|width=400px]]
 
 Footprint:
 ```python
