@@ -139,6 +139,8 @@ inst = hs_demux(sel=select,
 <a name="hs_arbmux"/>
 #### `hs_arbmux` Handshake arbiter multiplexor
 
+[[figures/hs_arbmux.png|width=250px]]
+
 Footprint:
 ```python
 hs_arbmux(rst, clk, ls_hsi, hso, sel, ARBITER_TYPE="priority")
@@ -169,6 +171,8 @@ inst = hs_arbmux(rst, clk,
 ---
 <a name="hs_arbdemux"/>
 #### `hs_arbdemux` Handshake arbiter demultiplexor
+
+[[figures/hs_arbdemux.png|width=250px]]
 
 Footprint:
 ```python
