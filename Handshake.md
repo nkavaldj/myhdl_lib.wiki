@@ -8,6 +8,7 @@ A set of utilities for synchronisation between multiple handshake interfaces
 * [`hs_demux` Handshake demultiplexor](#hs_demux)
 * [`hs_arbmux` Handshake arbiter multiplexor](#hs_arbmux)
 * [`hs_arbdemux` Handshake arbiter demultiplexor](#hs_arbdemux)
+* [More about the handshake interface](#hs_more)
 
 ---
 
@@ -19,7 +20,7 @@ Handshake is a simple interface commonly used for synchronisation of data transf
 * valid - indicates that the source module is ready to transmit (has valid data) in the current clock cycle 
 * data - data to be transmitted
 
-[[figures/handshake.png|width=500px]]
+[[figures/handshake.png|width=400px]]
 
 ---
 
@@ -201,3 +202,21 @@ inst = hs_arbdemux(rst, clk,
                    sel=select_out,
                    ARBITER_TYPE="priority")
 ``` 
+
+
+<a name="hs_more"/>
+#### More about the handshake interface
+
+[[figures/hs_push_pull.png|width=600px]]
+
+[[figures/hs_data.png|width=400px]]
+
+[[figures/hs_buff.png|width=400px]]
+
+[[figures/hs_push_pull_connect.png|width=700px]]
+
+[[figures/hs_event.png|width=350px]]
+
+[[figures/hs_event_server.png|width=350px]]
+
+[[figures/hs_reqack.png|width=700px]]
