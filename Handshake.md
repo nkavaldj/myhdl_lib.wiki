@@ -203,20 +203,68 @@ inst = hs_arbdemux(rst, clk,
                    ARBITER_TYPE="priority")
 ``` 
 
-
+---
 <a name="hs_more"/>
-#### More about the handshake interface
+#### More about the handshake interface (HSI)
+
+##### HSI can model simpler interfaces
+
+When transferring data between modules, in practice we often use one of the following two interfaces:
+* _push interface_ - the transmitting module drives an enable signal that tells the receiving module when to register the data
+* _pull interface_ - the receiving module drives an enable signal that tells the transmitting module to update its output data
+
+These two cases can be easily modelled by the HSI as it is shown n the figure below
+The HS interface can easily model these two cases, as it is shown n the figure below. 
 
 [[figures/hs_push_pull.png|width=600px]]
 
+###### Push interface
+
+Push interface can be sees as a case where the receiving module is always ready to receive data and the transmitting module is the one that drives the data transfer. Such case is modelled by a HSI with constantly active `ready` signal.
+
+###### Pull interface
+
+Pull interface  can be sees as case where the transmitting module is always ready to produce next data and the receiving module is the one that drives the data transfer. Such case is modelled by a HSI with constantly active 'valid' signal
+
+##### HSI can transfer multiple data or no data
+
+In all examples so fare we have used HSI for transferring single data, but nothing stops us from using it for transferring multiple data in parallel or using it without data, as shown in the figure below. Using HSI without data could be useful when we want to communicate an even - the transmitter wants to notify the receiver that something has happened and the receiver confirms that it has received the notification. 
+
 [[figures/hs_data.png|width=400px]]
+
+##### HSI can be buffered in a FIFO
+
+Handshake communication between two modules can be buffered by placing a FIFO in between. The connection between HSI and a FIFO is straightforward as shown in the figure below.
 
 [[figures/hs_buff.png|width=400px]]
 
+If the HSI has multiple data, these should be concatenated to go into the FIFO and sliced back after the FIFO. If the HSI has no data, the FIFO without data is used, or a normal FIFO is used but its data ports are not used. 
+
+##### HSI can connect to _push_ or _pull_ interface
+The next figure shows how a module with a HSI can be connected to a module with _push_ or _pull_ interface. There are four cases depending on whether the module with HSI is a data source or a data sink, and depending on whether the other interface is _push_ or _pull_. 
+ 
 [[figures/hs_push_pull_connect.png|width=700px]]
 
+###### a) HSI source and _push_ sink
+In this case the _push_ sink is always ready to accept the data produced by the HSI source. The only thing we have to do for correct operation is to terminate the `ready` signal to '1' and to let the `valid` signal drive the _push_ interface.
+
+###### b) HSI source and _pull_ sink
+In this case the _push_ source may produce data when HSI sink is not ready to accept it. This data will be lost unless we introduce a buffer to store it until the HSI gets ready. We can use a FIFO buffer in which the _push_ source writes unconditionally (irrespectively whether the FIFO is full or not). To prevent the loss of data two conditions have to by satisfied:
+* The data production rate of the source must be **less that or equal** to the data consumption rate of the sink
+* FIFO size must be large enough to handle the source burst and the sink "non-ready" periods.
+
+###### c) _push_ source and HSI sink
+In this case the _pull_ source is always ready to provide next data to HSI sink. The only thing we have to do for correct operation of the HSI is to terminate its `valid` signal to '1' and to let the `ready` signal drive the _pull_ interface
+ 
+###### d) _pull_ source and HSI sink
+In this case the _pull_ sink may request data when the HSI source is not ready to provide it. The sink will read invalid data unless we introduce buffer and always keep data in it. We can use a FIFO buffer from which the _pull_ sink reads unconditionally (irrespectively whether the FIFO is empty or not). To prevent the introduction of invalid data two conditions have to me satisfied:
+* The data production rate of the source must be **grater that or equal** to the data consumption rate of the sink
+* FIFO size must be large enough to handle the sink consumption burst and the source "non-valid" periods.
+
+##### Events
 [[figures/hs_event.png|width=350px]]
 
 [[figures/hs_event_server.png|width=350px]]
 
+##### Request/Acknowledge
 [[figures/hs_reqack.png|width=700px]]
