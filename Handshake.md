@@ -209,11 +209,10 @@ inst = hs_arbdemux(rst, clk,
 
 ##### HSI can model simpler interfaces
 
-When transferring data between modules, in practice we often use one of the following two interfaces:
+For transferring data between modules, in practice we often use one of the following two interfaces:
 * _push interface_ - the transmitting module drives an enable signal that tells the receiving module when to register the data
 * _pull interface_ - the receiving module drives an enable signal that tells the transmitting module to update its output data
 
-These two cases can be easily modelled by the HSI as it is shown n the figure below
 The HS interface can easily model these two cases, as it is shown n the figure below. 
 
 [[figures/hs_push_pull.png|width=600px]]
@@ -238,7 +237,7 @@ Handshake communication between two modules can be buffered by placing a FIFO in
 
 [[figures/hs_buff.png|width=400px]]
 
-If the HSI has multiple data, these should be concatenated to go into the FIFO and sliced back after the FIFO. If the HSI has no data, the FIFO without data is used, or a normal FIFO is used but its data ports are not used. 
+If the HSI has multiple data, these should be concatenated before going into the FIFO and sliced back after the FIFO. If the HSI has no data, the FIFO without data is used, or a normal FIFO is used, but its data ports are not used. 
 
 ##### HSI can connect to _push_ or _pull_ interface
 The next figure shows how a module with a HSI can be connected to a module with _push_ or _pull_ interface. There are four cases depending on whether the module with HSI is a data source or a data sink, and depending on whether the other interface is _push_ or _pull_. 
