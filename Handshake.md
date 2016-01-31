@@ -261,6 +261,10 @@ In this case the _pull_ sink may request data when the HSI source is not ready t
 * FIFO size must be large enough to handle the sink consumption burst and the source "non-valid" periods.
 
 ##### Events
+In practice designs often has to handle events. Events can come from different sources, e.g sensors, buttons, timers, etc. and can have different nature e.g. signal fronts, signal level, but for the purpose of this paragraph we assume that evens are preprocessed and come to us in a form of single pulse with duration of one clock cycle. Events may have single or multiple attributes giving information about the event, e.g. which timer/button/interrupt generated it. 
+
+To handle events we can design a simple circuit that registers events and communicates it to an event server via a HSI. 
+
 [[figures/hs_event.png|width=350px]]
 
 [[figures/hs_event_server.png|width=350px]]
