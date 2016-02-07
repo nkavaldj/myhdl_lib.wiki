@@ -261,13 +261,24 @@ In this case the _pull_ sink may request data when the HSI source is not ready t
 * FIFO size must be large enough to handle the sink consumption burst and the source "non-valid" periods.
 
 ##### Events
-In practice designs often has to handle events. Events can come from different sources, e.g sensors, buttons, timers, etc. and can have different nature e.g. signal fronts, signal level, but for the purpose of this paragraph we assume that evens are preprocessed and come to us in a form of single pulse with duration of one clock cycle. Events may have single or multiple attributes giving information about the event, e.g. which timer/button/interrupt generated it. 
+Designs often has to process events. Events can come from different sources, e.g sensors, buttons, timers, etc. and can have different nature e.g. signal fronts, signal level, but for the purpose of this paragraph we assume that evens are preprocessed and come to us in a form of single pulse with duration of one clock cycle. Events may carry single or multiple attributes that give information about the event, e.g. which timer/button/interrupt generated it. 
 
-To handle events we can design a simple circuit that registers events and communicates it to an event server via a HSI. 
+How to handle events in a system that is based on handshake interfaces? We can design a simple circuit `e2hs` that registers events and communicates it to an event server via a HSI. When the event server consumes the event, the register is cleared and the circuit is ready to register next event.
 
 [[figures/hs_event.png|width=350px]]
 
+What happens when a new event comes before the previous one is served? We have three options:
+* Ignore the new event
+* Overwrite the previous event - this makes sense only when events have attributes, otherwise they are indistinguishable for the event server
+* Store more that one event - this is easily achieved by buffering the HSI (adding a FIFO behind the `e2hs` circuit)
+
+###### Serving multiple event sources
+Using the handshake components we have, we can easily assemble a circuit that allows single event server to process events from multiple sources. Such a circuit is shown in the figure below. Each event source is registered by a `e2hs` component and the interfaces of all `e2hs` components are arbitrated by an arbitrated handshake multiplexer `arbmux`. The event server serves the events that arrive sequentially over a handshake interface and carry identifier `sel` of the event source. 
+
 [[figures/hs_event_server.png|width=350px]]
 
+If the events have attributes, then we have to add a multiplexor for the attributes. This multiplexor will be controlled by the `sel` signal. 
+ 
 ##### Request/Acknowledge
+
 [[figures/hs_reqack.png|width=700px]]
